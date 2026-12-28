@@ -77,18 +77,18 @@ kubectl get services -n conexao-solidaria
 
 Aguarde todos os pods ficarem com status `Running` e `READY 1/1`.
 
-### 5. Acessar a aplicação e ferramentas (Kubernetes NodePort)
+### 5. Acessar a aplicação e ferramentas (Kubernetes LoadBalancer)
 
 | Serviço | URL | Credenciais padrão |
 |---|---|---|
-| **Painel Web (Front-end)** | http://localhost:30080 | Público / Contas abaixo |
-| **Swagger UI (API)** | http://localhost:30080/swagger | JWT via `/api/auth/login` |
-| **Health / Metrics API** | http://localhost:30080/health e `/metrics` | Público |
-| **RabbitMQ Management** | http://localhost:31672 | `guest` / `guest` |
-| **Grafana (Dashboard)** | http://localhost:30300 | `admin` / `admin` |
-| **Prometheus** | http://localhost:30090 | — |
+| **Painel Web (Front-end)** | http://localhost:8080 | Público / Contas abaixo |
+| **Swagger UI (API)** | http://localhost:8080/swagger | JWT via `/api/auth/login` |
+| **Health / Metrics API** | http://localhost:8080/health e `/metrics` | Público |
+| **RabbitMQ Management** | http://localhost:15672 | `guest` / `guest` |
+| **Grafana (Dashboard)** | http://localhost:3000 | `admin` / `admin` |
+| **Prometheus** | http://localhost:9090 | — |
 
-> **Dica (Minikube/Kind):** caso use Minikube ou Kind onde `localhost:NodePort` não esteja exposto automaticamente, utilize `kubectl port-forward -n conexao-solidaria svc/api 8080:8080`, `svc/rabbitmq 15672:15672` e `svc/grafana 3000:3000`.
+> **Dica (Minikube/Kind):** caso use Minikube ou Kind onde `LoadBalancer` não exponha automaticamente em `localhost`, utilize `kubectl port-forward -n conexao-solidaria svc/api 8080:8080`, `svc/rabbitmq 15672:15672` e `svc/grafana 3000:3000`.
 
 ### Para remover do cluster
 ```bash

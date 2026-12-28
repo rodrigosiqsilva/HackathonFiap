@@ -50,13 +50,12 @@ metadata:
   name: api
   namespace: conexao-solidaria
 spec:
-  type: NodePort
+  type: LoadBalancer
   selector:
     app: api
   ports:
     - port: 8080
       targetPort: 8080
-      nodePort: 30080
 ---
 apiVersion: apps/v1
 kind: Deployment

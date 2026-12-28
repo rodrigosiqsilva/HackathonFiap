@@ -5,10 +5,10 @@
 2. Deixe abertas as abas do navegador:
    - GitHub (repositório + aba **Actions** com o workflow verde)
    - Diagrama de Arquitetura (`docs/arquitetura.md` no GitHub)
-   - Swagger: `http://localhost:30080/swagger`
-   - Front-end Painel de Transparência: `http://localhost:30080`
-   - RabbitMQ Management: `http://localhost:31672` (`guest` / `guest`) — aba **Queues and Streams**
-   - Grafana: `http://localhost:30300` (`admin` / `admin`) — Dashboard **Conexão Solidária — Observabilidade em Tempo Real**
+   - Swagger: `http://localhost:8080/swagger`
+   - Front-end Painel de Transparência: `http://localhost:8080`
+   - RabbitMQ Management: `http://localhost:15672` (`guest` / `guest`) — aba **Queues and Streams**
+   - Grafana: `http://localhost:3000` (`admin` / `admin`) — Dashboard **Conexão Solidária — Observabilidade em Tempo Real**
 3. Deixe um terminal PowerShell pronto para o `kubectl get pods -n conexao-solidaria`.
 
 ---
@@ -38,7 +38,7 @@
   kubectl get svc -n conexao-solidaria
   ```
 - Mostrar os pods de `api` (2 réplicas), `worker`, `postgres`, `mongodb`, `rabbitmq`, `prometheus`, `grafana`, `zabbix-server` e `zabbix-agent` em estado `Running`.
-- Abrir o **Grafana** (`http://localhost:30300`) e exibir o dashboard **Conexão Solidária — Observabilidade em Tempo Real** com métricas reais (Serviços ativos, Requisições HTTP, Memória, CPU, Doações publicadas/processadas e Total Arrecadado).
+- Abrir o **Grafana** (`http://localhost:3000`) e exibir o dashboard **Conexão Solidária — Observabilidade em Tempo Real** com métricas reais (Serviços ativos, Requisições HTTP, Memória, CPU, Doações publicadas/processadas e Total Arrecadado).
 
 ### 4. Demonstração Funcional Ponta a Ponta (5 min)
 1. **Login como GestorONG (Swagger):**
@@ -54,9 +54,9 @@
 4. **Simulação de Doação + Prova no RabbitMQ + Consulta na API Pública:**
    - Mostrar o payload em `POST /api/doacoes`: `{ "idCampanha": "<ID>", "valorDoacao": 250.00 }`.
    - Executar e mostrar o retorno **`202 Accepted`** (*"enviada para processamento assíncrono via RabbitMQ"*).
-   - Abrir a interface do **RabbitMQ** (`http://localhost:31672` -> Queues -> `doacoes.recebidas`) e mostrar o gráfico de mensagens publicadas/entregues (`Publish` / `Deliver / Ack`).
+   - Abrir a interface do **RabbitMQ** (`http://localhost:15672` -> Queues -> `doacoes.recebidas`) e mostrar o gráfico de mensagens publicadas/entregues (`Publish` / `Deliver / Ack`).
    - Consultar `GET /api/campanhas/transparencia` (API pública) e provar que o `valorTotalArrecadado` foi atualizado para `250.00` pelo Worker!
-   - *(Bônus visual — 30s)* Abrir o **Front-end** (`http://localhost:30080`) mostrando o Painel de Transparência com a barra de progresso atualizada e atualizar o **Grafana** mostrando o contador de doações e o valor arrecadado subindo em tempo real!
+   - *(Bônus visual — 30s)* Abrir o **Front-end** (`http://localhost:8080`) mostrando o Painel de Transparência com a barra de progresso atualizada e atualizar o **Grafana** mostrando o contador de doações e o valor arrecadado subindo em tempo real!
 
 ### 5. Encerramento (30 seg)
 - Reforçar que todo o passo a passo local, manifestos K8s, diagramas e PDF de justificativa dos bancos estão no repositório público.
