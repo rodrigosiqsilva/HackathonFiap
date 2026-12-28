@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Conexão Solidária — ONG Esperança Solidária</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    header {
+      background: linear-gradient(135deg, #064e3b, #0f172a);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 2rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+    }
+    .brand { display: flex; flex-direction: column; }
+    .brand h1 { font-size: 1.4rem; color: var(--primary); }
+    .brand span { font-size: 0.85rem; color: var(--muted); }
+    nav { display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center; }
+    button, .btn-link {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem; border-radius: 8px; cursor: pointer; font-size: 0.9rem;
+      text-decoration: none; transition: 0.15s;
+    }
+    button:hover, .btn-link:hover { border-color: var(--primary); }
+    button.primary { background: var(--primary); color: #052e16; font-weight: 600; border-color: var(--primary); }
+    button.primary:hover { background: var(--primary-hover); color: #fff; }
+    button.danger { background: rgba(239,68,68,0.15); color: #fca5a5; border-color: var(--danger); }
+    main { max-width: 1100px; margin: 2rem auto; padding: 0 1.25rem; }
+    .user-bar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 0.8rem 1.2rem; margin-bottom: 1.5rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem;
+    }
+    .badge {
+      display: inline-block; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+      background: rgba(16,185,129,0.2); color: var(--primary);
+    }
+    .badge.gestor { background: rgba(56,189,248,0.2); color: var(--accent); }
+    .badge.concluida { background: rgba(245,158,11,0.2); color: var(--warn); }
+    .badge.cancelada { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.25rem; margin-top: 1rem; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem;
+      display: flex; flex-direction: column; gap: 0.75rem;
+    }
+    .card h3 { font-size: 1.15rem; }
+    .card p { color: var(--muted); font-size: 0.92rem; line-height: 1.4; }
+    .progress-wrap { background: #0f172a; border-radius: 999px; height: 12px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { background: linear-gradient(90deg, var(--primary), var(--accent)); height: 100%; transition: width 0.4s ease; }
+    .stats { display: flex; justify-content: space-between; font-size: 0.9rem; }
+    .stats strong { color: var(--primary); }
+    .form-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem;
+      max-width: 520px; margin: 0 auto 1.5rem auto; display: flex; flex-direction: column; gap: 0.85rem;
+    }
+    label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.88rem; color: var(--muted); }
+    input, textarea, select {
+      background: #0f172a; color: var(--text); border: 1px solid var(--border);
+      padding: 0.6rem 0.75rem; border-radius: 8px; font-size: 0.95rem;
+    }
+    .toast {
+      position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--surface-2);
+      border-left: 4px solid var(--primary); padding: 0.9rem 1.2rem; border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4); max-width: 380px; display: none; z-index: 999;
+    }
+    .toast.error { border-left-color: var(--danger); }
+    .row { display: flex; gap: 0.5rem; align-items: center; }
+    .row input { flex: 1; }
+    .hint { font-size: 0.8rem; color: var(--muted); background: #0f172a; padding: 0.6rem; border-radius: 8px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; background: var(--surface); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 0.75rem; border-bottom: 1px solid var(--border); text-align: left; font-size: 0.9rem; }
+    th { background: var(--surface-2); color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>Conexão Solidária</h1>
+      <span>ONG Esperança Solidária — Painel de Transparência e Doações</span>
+    </div>
+    <nav>
+      <button onclick="showSection('transparencia')">Painel de Transparência</button>
+      <button id="btnGestao" style="display:none" onclick="showSection('gestao')">Gestão de Campanhas</button>
+      <button id="btnMinhas" style="display:none" onclick="showSection('minhas')">Minhas Doações</button>
+      <button id="btnAuth" onclick="showSection('auth')">Entrar / Cadastrar</button>
+      <a class="btn-link" href="/swagger" target="_blank">Swagger API</a>
+      <a class="btn-link" href="/metrics" target="_blank">/metrics</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="user-bar">
+      <div id="userInfo">Visitante (acesso público ao Painel de Transparência)</div>
+      <div class="row">
+        <button onclick="carregarTransparencia()">Atualizar Valores</button>
+        <button id="btnLogout" class="danger" style="display:none" onclick="logout()">Sair</button>
+      </div>
+    </div>
+
+    <!-- PAINEL DE TRANSPARÊNCIA -->
+    <section id="sec-transparencia" class="section active">
+      <h2>Campanhas Ativas (Transparência em Tempo Real)</h2>
+      <p style="color:var(--muted); margin-top:0.3rem;">
+        As doações enviadas são processadas de forma assíncrona via RabbitMQ pelo Worker e refletidas aqui automaticamente.
+      </p>
+      <div id="campanhasGrid" class="grid"></div>
+    </section>
+
+    <!-- AUTH -->
+    <section id="sec-auth" class="section">
+      <div class="form-box">
+        <h3>Entrar na Plataforma</h3>
+        <div class="hint">
+          <strong>Contas de demonstração:</strong><br/>
+          GestorONG: <code>gestor@esperancasolidaria.org</code> / <code>Gestor@123</code><br/>
+          Doador: <code>doador@esperancasolidaria.org</code> / <code>Doador@123</code>
+        </div>
+        <label>E-mail <input id="loginEmail" type="email" placeholder="seu@email.com" /></label>
+        <label>Senha <input id="loginSenha" type="password" placeholder="******" /></label>
+        <button class="primary" onclick="fazerLogin()">Entrar</button>
+      </div>
+
+      <div class="form-box">
+        <h3>Cadastro de Novo Doador</h3>
+        <label>Nome Completo <input id="cadNome" type="text" placeholder="Ex.: João da Silva" /></label>
+        <label>E-mail <input id="cadEmail" type="email" placeholder="joao@email.com" /></label>
+        <label>CPF <input id="cadCpf" type="text" placeholder="Somente números ou 000.000.000-00" /></label>
+        <label>Senha <input id="cadSenha" type="password" placeholder="Mínimo 6 caracteres" /></label>
+        <button class="primary" onclick="registrarDoador()">Criar Conta de Doador</button>
+      </div>
+    </section>
+
+    <!-- GESTÃO DE CAMPANHAS -->
+    <section id="sec-gestao" class="section">
+      <div class="form-box" style="max-width:720px;">
+        <h3>Nova Campanha (GestorONG)</h3>
+        <label>Título <input id="campTitulo" type="text" placeholder="Ex.: Natal Solidário 2027" /></label>
+        <label>Descrição <textarea id="campDesc" rows="2" placeholder="Descreva o objetivo da campanha..."></textarea></label>
+        <div class="row">
+          <label style="flex:1">Data Início <input id="campInicio" type="date" /></label>
+          <label style="flex:1">Data Fim <input id="campFim" type="date" /></label>
+          <label style="flex:1">Meta (R$) <input id="campMeta" type="number" min="1" step="0.01" value="5000" /></label>
+        </div>
+        <button class="primary" onclick="criarCampanha()">Criar Campanha</button>
+      </div>
+
+      <h3>Todas as Campanhas</h3>
+      <div id="todasCampanhas"></div>
+    </section>
+
+    <!-- MINHAS DOAÇÕES -->
+    <section id="sec-minhas" class="section">
+      <h2>Histórico de Doações Processadas (MongoDB)</h2>
+      <div id="minhasDoacoesLista"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      token: localStorage.getItem('cs_token'),
+      user: JSON.parse(localStorage.getItem('cs_user') || 'null')
+    };
+
+    function toast(msg, isError = false) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.className = 'toast' + (isError ? ' error' : '');
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 4500);
+    }
+
+    function moeda(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function atualizarHeader() {
+      const info = document.getElementById('userInfo');
+      const btnGestao = document.getElementById('btnGestao');
+      const btnMinhas = document.getElementById('btnMinhas');
+      const btnLogout = document.getElementById('btnLogout');
+      const btnAuth = document.getElementById('btnAuth');
+
+      if (state.user) {
+        const cls = state.user.role === 'GestorONG' ? 'badge gestor' : 'badge';
+        info.innerHTML = `Logado como <strong>${state.user.nomeCompleto}</strong> <span class="${cls}">${state.user.role}</span>`;
+        btnGestao.style.display = state.user.role === 'GestorONG' ? 'inline-block' : 'none';
+        btnMinhas.style.display = state.user.role === 'Doador' ? 'inline-block' : 'none';
+        btnLogout.style.display = 'inline-block';
+        btnAuth.style.display = 'none';
+      } else {
+        info.textContent = 'Visitante (acesso público ao Painel de Transparência)';
+        btnGestao.style.display = 'none';
+        btnMinhas.style.display = 'none';
+        btnLogout.style.display = 'none';
+        btnAuth.style.display = 'inline-block';
+      }
+    }
+
+    function showSection(name) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.getElementById('sec-' + name).classList.add('active');
+      if (name === 'transparencia') carregarTransparencia();
+      if (name === 'gestao') carregarTodasCampanhas();
+      if (name === 'minhas') carregarMinhasDoacoes();
+    }
+
+    function logout() {
+      state.token = null; state.user = null;
+      localStorage.removeItem('cs_token');
+      localStorage.removeItem('cs_user');
+      atualizarHeader();
+      showSection('transparencia');
+      toast('Sessão encerrada.');
+    }
+
+    async function api(url, opts = {}) {
+      const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+      if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+      const res = await fetch(url, { ...opts, headers });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.erro || data.title || 'Erro na requisição (' + res.status + ')');
+      return data;
+    }
+
+    async function fazerLogin() {
+      try {
+        const data = await api('/api/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value,
+            senha: document.getElementById('loginSenha').value
+          })
+        });
+        state.token = data.token;
+        state.user = data;
+        localStorage.setItem('cs_token', data.token);
+        localStorage.setItem('cs_user', JSON.stringify(data));
+        atualizarHeader();
+        showSection('transparencia');
+        toast(`Bem-vindo(a), ${data.nomeCompleto}!`);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function registrarDoador() {
+      try {
+        const data = await api('/api/auth/registrar-doador', {
+          method: 'POST',
+          body: JSON.stringify({
+            nomeCompleto: document.getElementById('cadNome').value,
+            email: document.getElementById('cadEmail').value,
+            cpf: document.getElementById('cadCpf').value,
+            senha: document.getElementById('cadSenha').value
+          })
+        });
+        state.token = data.token;
+        state.user = data;
+        localStorage.setItem('cs_token', data.token);
+        localStorage.setItem('cs_user', JSON.stringify(data));
+        atualizarHeader();
+        showSection('transparencia');
+        toast('Conta de doador criada com sucesso!');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function carregarTransparencia() {
+      try {
+        const lista = await api('/api/campanhas/transparencia');
+        const grid = document.getElementById('campanhasGrid');
+        if (!lista.length) {
+          grid.innerHTML = '<p style="color:var(--muted)">Nenhuma campanha ativa no momento.</p>';
+          return;
+        }
+        grid.innerHTML = lista.map(c => {
+          const pct = Math.min(100, c.percentualAtingido || 0);
+          const podeDoar = state.user && state.user.role === 'Doador';
+          return `
+            <div class="card">
+              <div class="stats">
+                <span class="badge">${c.status}</span>
+                <span style="color:var(--muted);font-size:0.8rem;">Até ${new Date(c.dataFim).toLocaleDateString('pt-BR')}</span>
+              </div>
+              <h3>${c.titulo}</h3>
+              <p>${c.descricao}</p>
+              <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+              <div class="stats">
+                <span>Arrecadado: <strong>${moeda(c.valorTotalArrecadado)}</strong></span>
+                <span>Meta: ${moeda(c.metaFinanceira)} (${c.percentualAtingido}%)</span>
+              </div>
+              ${podeDoar ? `
+                <div class="row" style="margin-top:0.5rem;">
+                  <input id="val-${c.id}" type="number" min="1" step="0.01" placeholder="Valor R$" value="50" />
+                  <button class="primary" onclick="doar('${c.id}')">Doar</button>
+                </div>
+              ` : `<small style="color:var(--muted)">Entre como Doador para contribuir.</small>`}
+            </div>`;
+        }).join('');
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function doar(idCampanha) {
+      try {
+        const valor = parseFloat(document.getElementById('val-' + idCampanha).value);
+        const res = await api('/api/doacoes', {
+          method: 'POST',
+          body: JSON.stringify({ idCampanha, valorDoacao: valor })
+        });
+        toast(`${res.mensagem} (ID: ${res.idDoacao.slice(0, 8)}...)`);
+        setTimeout(carregarTransparencia, 1500);
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function criarCampanha() {
+      try {
+        const inicio = document.getElementById('campInicio').value;
+        const fim = document.getElementById('campFim').value;
+        await api('/api/campanhas', {
+          method: 'POST',
+          body: JSON.stringify({
+            titulo: document.getElementById('campTitulo').value,
+            descricao: document.getElementById('campDesc').value,
+            dataInicio: new Date(inicio + 'T00:00:00Z').toISOString(),
+            dataFim: new Date(fim + 'T23:59:59Z').toISOString(),
+            metaFinanceira: parseFloat(document.getElementById('campMeta').value),
+            status: 'Ativa'
+          })
+        });
+        toast('Campanha criada com sucesso!');
+        carregarTodasCampanhas();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function alterarStatus(c, novoStatus) {
+      try {
+        await api('/api/campanhas/' + c.id, {
+          method: 'PUT',
+          body: JSON.stringify({
+            titulo: c.titulo,
+            descricao: c.descricao,
+            dataInicio: c.dataInicio,
+            dataFim: c.dataFim,
+            metaFinanceira: c.metaFinanceira,
+            status: novoStatus
+          })
+        });
+        toast(`Status alterado para ${novoStatus}.`);
+        carregarTodasCampanhas();
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function carregarTodasCampanhas() {
+      try {
+        const lista = await api('/api/campanhas');
+        const wrap = document.getElementById('todasCampanhas');
+        wrap.innerHTML = `
+          <table>
+            <thead><tr><th>Título</th><th>Meta</th><th>Arrecadado</th><th>Status</th><th>Ações</th></tr></thead>
+            <tbody>
+              ${lista.map(c => `
+                <tr>
+                  <td>${c.titulo}</td>
+                  <td>${moeda(c.metaFinanceira)}</td>
+                  <td>${moeda(c.valorTotalArrecadado)}</td>
+                  <td><span class="badge ${c.status.toLowerCase()}">${c.status}</span></td>
+                  <td class="row">
+                    <button onclick='alterarStatus(${JSON.stringify(c)}, "Ativa")'>Ativar</button>
+                    <button onclick='alterarStatus(${JSON.stringify(c)}, "Concluida")'>Concluir</button>
+                    <button class="danger" onclick='alterarStatus(${JSON.stringify(c)}, "Cancelada")'>Cancelar</button>
+                  </td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      } catch (e) { toast(e.message, true); }
+    }
+
+    async function carregarMinhasDoacoes() {
+      try {
+        const lista = await api('/api/doacoes/minhas');
+        const wrap = document.getElementById('minhasDoacoesLista');
+        if (!lista.length) {
+          wrap.innerHTML = '<p style="color:var(--muted); margin-top:1rem;">Você ainda não possui doações processadas.</p>';
+          return;
+        }
+        wrap.innerHTML = `
+          <table>
+            <thead><tr><th>Campanha</th><th>Valor</th><th>Status</th><th>Processada em</th></tr></thead>
+            <tbody>
+              ${lista.map(d => `
+                <tr>
+                  <td>${d.tituloCampanha}</td>
+                  <td><strong>${moeda(d.valorDoacao)}</strong></td>
+                  <td><span class="badge">${d.statusProcessamento}</span></td>
+                  <td>${new Date(d.processadoEm).toLocaleString('pt-BR')}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      } catch (e) { toast(e.message, true); }
+    }
+
+    // Datas default no form de gestão
+    const hoje = new Date();
+    const daqui30 = new Date(Date.now() + 30 * 86400000);
+    document.getElementById('campInicio').value = hoje.toISOString().slice(0, 10);
+    document.getElementById('campFim').value = daqui30.toISOString().slice(0, 10);
+
+    atualizarHeader();
+    carregarTransparencia();
+  </script>
+</body>
+</html>

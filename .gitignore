@@ -1,0 +1,27 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.exe
+*.pdb
+TestResults/
+coverage*.xml
+
+## IDE / OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+## Secrets / Local overrides
+appsettings.Local.json
+.env
+*.local.yaml
+
+## Python / Docs scratch
+__pycache__/
+*.pyc

@@ -1,0 +1,65 @@
+{
+  "id": null,
+  "uid": "conexao-solidaria-main",
+  "title": "Conexão Solidária — Observabilidade em Tempo Real",
+  "tags": ["hackathon", "fiap", "dotnet", "conexao-solidaria"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Serviços Ativos (API + Worker)",
+      "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "prometheus", "uid": "prometheus-ds" },
+      "targets": [{ "expr": "sum(up)", "refId": "A" }],
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 2 }] } } }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Doações Publicadas (RabbitMQ)",
+      "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+      "targets": [{ "expr": "sum(conexao_solidaria_doacoes_publicadas_total) or vector(0)", "refId": "A" }]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Doações Processadas (Worker)",
+      "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+      "targets": [{ "expr": "sum(conexao_solidaria_doacoes_processadas_total{status=\"processada\"}) or vector(0)", "refId": "A" }]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Total Arrecadado Processado (R$)",
+      "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+      "targets": [{ "expr": "sum(conexao_solidaria_valor_arrecadado_reais_total) or vector(0)", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "currencyBRL" } }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Requisições HTTP Recebidas (por rota)",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+      "targets": [{ "expr": "sum by (controller, action, code) (rate(http_requests_received_total[1m]))", "legendFormat": "{{controller}}/{{action}} ({{code}})", "refId": "A" }]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Memória em Uso — API & Worker (MB)",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+      "targets": [{ "expr": "process_working_set_bytes / 1024 / 1024", "legendFormat": "{{job}}", "refId": "A" }],
+      "fieldConfig": { "defaults": { "unit": "decmbytes" } }
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Consumo de CPU (segundos/s) — API & Worker",
+      "gridPos": { "h": 8, "w": 24, "x": 0, "y": 13 },
+      "targets": [{ "expr": "rate(process_cpu_seconds_total[1m])", "legendFormat": "{{job}}", "refId": "A" }]
+    }
+  ]
+}

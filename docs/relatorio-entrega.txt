@@ -1,0 +1,13 @@
+RELATÓRIO DE ENTREGA — HACKATHON FIAP POSTECH 11NETT
+Projeto: Plataforma Conexão Solidária (ONG Esperança Solidária)
+
+- Nome do grupo: [PREENCHER NOME DO GRUPO / INDIVIDUAL]
+- Participantes e usernames no Discord:
+  * Rodrigo Siqueira Silva — Discord: [PREENCHER USERNAME DISCORD]
+- Link da documentação (Arquitetura + Justificativa dos Bancos):
+  * Arquitetura: https://github.com/rodrigosiqsilva/HackathonFiap/blob/main/docs/arquitetura.md
+  * PDF Justificativa dos Bancos de Dados: https://github.com/rodrigosiqsilva/HackathonFiap/blob/main/docs/justificativa-bancos.pdf
+- Link do repositório público:
+  * https://github.com/rodrigosiqsilva/HackathonFiap
+- Link do vídeo de demonstração (YouTube):
+  * [PREENCHER LINK DO VÍDEO APÓS GRAVAÇÃO]

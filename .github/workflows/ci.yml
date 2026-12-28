@@ -1,0 +1,49 @@
+name: CI - Build, Test & Docker Images
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-test-and-docker:
+    name: Build .NET, Run Unit Tests & Build Docker Images
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore ConexaoSolidaria.sln
+
+      - name: Build solution
+        run: dotnet build ConexaoSolidaria.sln --configuration Release --no-restore
+
+      - name: Run Unit Tests (xUnit)
+        run: dotnet test ConexaoSolidaria.sln --configuration Release --no-build --verbosity normal
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image - ConexaoSolidaria.Api
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/ConexaoSolidaria.Api/Dockerfile
+          push: false
+          tags: conexao-solidaria-api:${{ github.sha }},conexao-solidaria-api:latest
+
+      - name: Build Docker image - ConexaoSolidaria.Worker
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: src/ConexaoSolidaria.Worker/Dockerfile
+          push: false
+          tags: conexao-solidaria-worker:${{ github.sha }},conexao-solidaria-worker:latest

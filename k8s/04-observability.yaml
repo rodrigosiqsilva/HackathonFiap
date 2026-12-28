@@ -1,0 +1,280 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: conexao-solidaria
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 5s
+      evaluation_interval: 5s
+    scrape_configs:
+      - job_name: 'conexao-solidaria-api'
+        metrics_path: /metrics
+        static_configs:
+          - targets: ['api:8080']
+      - job_name: 'conexao-solidaria-worker'
+        metrics_path: /metrics
+        static_configs:
+          - targets: ['worker:8081']
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prometheus
+  namespace: conexao-solidaria
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prometheus
+  template:
+    metadata:
+      labels:
+        app: prometheus
+    spec:
+      containers:
+        - name: prometheus
+          image: prom/prometheus:v2.54.1
+          ports:
+            - containerPort: 9090
+          volumeMounts:
+            - name: config
+              mountPath: /etc/prometheus
+      volumes:
+        - name: config
+          configMap:
+            name: prometheus-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: conexao-solidaria
+spec:
+  type: NodePort
+  selector:
+    app: prometheus
+  ports:
+    - port: 9090
+      targetPort: 9090
+      nodePort: 30090
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-provisioning
+  namespace: conexao-solidaria
+data:
+  datasource.yml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        uid: prometheus-ds
+        type: prometheus
+        access: proxy
+        url: http://prometheus:9090
+        isDefault: true
+        editable: true
+  dashboards.yml: |
+    apiVersion: 1
+    providers:
+      - name: 'ConexaoSolidaria'
+        orgId: 1
+        folder: 'Conexão Solidária'
+        type: file
+        disableDeletion: false
+        updateIntervalSeconds: 10
+        options:
+          path: /var/lib/grafana/dashboards
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboards
+  namespace: conexao-solidaria
+data:
+  conexao-solidaria.json: |
+    {
+      "id": null,
+      "uid": "conexao-solidaria-main",
+      "title": "Conexão Solidária — Observabilidade em Tempo Real",
+      "tags": ["hackathon", "fiap", "dotnet", "conexao-solidaria"],
+      "timezone": "browser",
+      "schemaVersion": 39,
+      "version": 1,
+      "refresh": "5s",
+      "panels": [
+        {
+          "id": 1,
+          "type": "stat",
+          "title": "Serviços Ativos (API + Worker)",
+          "gridPos": { "h": 5, "w": 6, "x": 0, "y": 0 },
+          "datasource": { "type": "prometheus", "uid": "prometheus-ds" },
+          "targets": [{ "expr": "sum(up)", "refId": "A" }]
+        },
+        {
+          "id": 2,
+          "type": "stat",
+          "title": "Doações Publicadas (RabbitMQ)",
+          "gridPos": { "h": 5, "w": 6, "x": 6, "y": 0 },
+          "targets": [{ "expr": "sum(conexao_solidaria_doacoes_publicadas_total) or vector(0)", "refId": "A" }]
+        },
+        {
+          "id": 3,
+          "type": "stat",
+          "title": "Doações Processadas (Worker)",
+          "gridPos": { "h": 5, "w": 6, "x": 12, "y": 0 },
+          "targets": [{ "expr": "sum(conexao_solidaria_doacoes_processadas_total{status=\"processada\"}) or vector(0)", "refId": "A" }]
+        },
+        {
+          "id": 4,
+          "type": "stat",
+          "title": "Total Arrecadado Processado (R$)",
+          "gridPos": { "h": 5, "w": 6, "x": 18, "y": 0 },
+          "targets": [{ "expr": "sum(conexao_solidaria_valor_arrecadado_reais_total) or vector(0)", "refId": "A" }],
+          "fieldConfig": { "defaults": { "unit": "currencyBRL" } }
+        },
+        {
+          "id": 5,
+          "type": "timeseries",
+          "title": "Requisições HTTP Recebidas (por rota)",
+          "gridPos": { "h": 8, "w": 12, "x": 0, "y": 5 },
+          "targets": [{ "expr": "sum by (controller, action, code) (rate(http_requests_received_total[1m]))", "legendFormat": "{{controller}}/{{action}} ({{code}})", "refId": "A" }]
+        },
+        {
+          "id": 6,
+          "type": "timeseries",
+          "title": "Memória em Uso — API & Worker (MB)",
+          "gridPos": { "h": 8, "w": 12, "x": 12, "y": 5 },
+          "targets": [{ "expr": "process_working_set_bytes / 1024 / 1024", "legendFormat": "{{job}}", "refId": "A" }],
+          "fieldConfig": { "defaults": { "unit": "decmbytes" } }
+        },
+        {
+          "id": 7,
+          "type": "timeseries",
+          "title": "Consumo de CPU (segundos/s) — API & Worker",
+          "gridPos": { "h": 8, "w": 24, "x": 0, "y": 13 },
+          "targets": [{ "expr": "rate(process_cpu_seconds_total[1m])", "legendFormat": "{{job}}", "refId": "A" }]
+        }
+      ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: conexao-solidaria
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.2.2
+          ports:
+            - containerPort: 3000
+          env:
+            - name: GF_SECURITY_ADMIN_USER
+              value: "admin"
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: "admin"
+            - name: GF_USERS_ALLOW_SIGN_UP
+              value: "false"
+          volumeMounts:
+            - name: datasources
+              mountPath: /etc/grafana/provisioning/datasources/datasource.yml
+              subPath: datasource.yml
+            - name: datasources
+              mountPath: /etc/grafana/provisioning/dashboards/dashboards.yml
+              subPath: dashboards.yml
+            - name: dashboards
+              mountPath: /var/lib/grafana/dashboards
+      volumes:
+        - name: datasources
+          configMap:
+            name: grafana-provisioning
+        - name: dashboards
+          configMap:
+            name: grafana-dashboards
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: conexao-solidaria
+spec:
+  type: NodePort
+  selector:
+    app: grafana
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30300
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zabbix-server
+  namespace: conexao-solidaria
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: zabbix-server
+  template:
+    metadata:
+      labels:
+        app: zabbix-server
+    spec:
+      containers:
+        - name: zabbix-server
+          image: zabbix/zabbix-server-sqlite3:alpine-7.0-latest
+          ports:
+            - containerPort: 10051
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: zabbix-server
+  namespace: conexao-solidaria
+spec:
+  selector:
+    app: zabbix-server
+  ports:
+    - port: 10051
+      targetPort: 10051
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zabbix-agent
+  namespace: conexao-solidaria
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: zabbix-agent
+  template:
+    metadata:
+      labels:
+        app: zabbix-agent
+    spec:
+      containers:
+        - name: zabbix-agent
+          image: zabbix/zabbix-agent2:alpine-7.0-latest
+          env:
+            - name: ZBX_HOSTNAME
+              value: "ConexaoSolidaria-K8s"
+            - name: ZBX_SERVER_HOST
+              value: "zabbix-server"
+            - name: ZBX_SERVER_ACTIVE
+              value: "zabbix-server"
+          ports:
+            - containerPort: 10050
